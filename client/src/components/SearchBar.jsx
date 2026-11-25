@@ -13,8 +13,8 @@ const SearchBar = () => {
 		handleInputFocus,
 		closeDropdown
 	} = useSearchBar();
-
-	const hasResults = results.videos.length > 0 || results.classes.length > 0 || results.users.length > 0;
+	
+	const hasResults = results.videos.length > 0 || results.classes.length > 0 || results.users.length > 0 || results.descriptions.length > 0;
 
 	return (
 		<div className="search-container" ref={dropdownRef}>
@@ -66,6 +66,23 @@ const SearchBar = () => {
 						<div className="search-item-info">
 							<span className="search-item-name">{v.name}</span>
 							<span className="search-item-meta">by {v.ownerName || 'Unknown'}</span>
+						</div>
+					</a>
+				))}
+
+				{/* Render matching Video & Document Descriptions */}
+				{results.descriptions.length > 0 && <div className="search-group-header">Descriptions</div>}
+				{results.descriptions.map(d => (
+					<a key={d.id} href={d.url} target="_blank" rel="noreferrer" className="search-item video-item" onClick={closeDropdown}>
+						{d.thumbnailUrl ? (
+							<img src={d.thumbnailUrl} alt="" className="search-item-thumb" />
+						) : (
+							<div className="search-item-thumb-placeholder">{d.type?.includes('video') ? '🎬' : '📄'}</div>
+						)}
+						<div className="search-item-info">
+							<span className="search-item-name">{d.name}</span>
+							<span className="search-item-meta" style={{marginBottom: 5 + "px"}}>by {d.ownerName || 'Unknown'}</span>
+							<span className="search-item-meta">{d.description}</span>
 						</div>
 					</a>
 				))}
