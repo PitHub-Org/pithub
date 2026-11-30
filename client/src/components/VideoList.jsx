@@ -10,7 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { doc, updateDoc, increment } from 'firebase/firestore';
 import { db } from "../lib/firebase";
 
-export default function VideoList({ userOnly = false, showClassLink = true, showVisibilityBadge = false, showSort = false } = {}) {
+export default function VideoList({ userOnly = false, showClassLink = true, showVisibilityBadge = false, showSort = false, canDeleteFiles = false, onDeleteFile }) {
 	const { videos, loading, error, nextPage, prevPage, page, hasNext, sortBy, changeSort } = useVideos({ userOnly });
 	const { theme } = useTheme();
 	const { user } = useAuth();
@@ -182,8 +182,25 @@ export default function VideoList({ userOnly = false, showClassLink = true, show
 							{user?.uid && user.uid === video.ownerId && (
 								<RenameDocument file={video} />
 							)}
+
 							<FavoriteButton entityType="upload" entityId={video.id} />
 							<ReportButton file={video} />
+
+							{(canDeleteFiles || video.ownerId === user?.uid) && onDeleteFile && (
+								<button
+									className="delete-btn"
+									onClick={() => onDeleteFile(video)}
+									style={{
+										padding: '6px 12px',
+										fontSize: '0.8rem',
+										borderRadius: '6px',
+										cursor: 'pointer',
+										border: '1px solid var(--border-color)',
+									}}
+								>
+									Delete
+								</button>
+							)}
 						</div>
 					</li>
 				))}

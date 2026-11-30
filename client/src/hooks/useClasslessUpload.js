@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { db, storage } from '../lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL, uploadBytes } from 'firebase/storage';
+import { collection, addDoc, serverTimestamp, deleteDoc, doc } from 'firebase/firestore';
+import { ref, uploadBytesResumable, getDownloadURL, uploadBytes, deleteObject } from 'firebase/storage';
 import { useAuth } from '../context/AuthContext';
 
 // Uploads ONE video that is not attached to any class. Classless videos will be public until we add the ability to add descriptions, titles and thumbnails
@@ -15,6 +15,7 @@ export const useClasslessUpload = () => {
 	const [uploadError, setUploadError] = useState(null);
 	const [showUploadSuccess, setShowUploadSuccess] = useState(false);
 	const [lastUploadedFile, setLastUploadedFile] = useState('');
+	const [confirmDelete, setConfirmDelete] = useState(null);
 
 	const handleAddClick = () => {
 		fileInputRef.current?.click();
@@ -133,6 +134,29 @@ export const useClasslessUpload = () => {
 		}
 	};
 
+	const handleDeleteFile = async (file) => {
+		try {
+			const storageRef = file.storagePath
+				? ref(storage, file.storagePath)
+				: ref(storage, file.url);
+
+			await deleteObject(storageRef);
+
+			if (file.thumbnailPath) {
+				await deleteObject(ref(storage, file.thumbnailPath));
+			}
+		} catch (error) {
+			console.warn("Storage deletion error:", error.message);
+		}
+
+		try {
+			await deleteDoc(doc(db, 'files', file.id));
+		} catch (error) {
+			console.error("Firestore File Deletion Error:", error);
+			alert(`Failed to remove file: ${error.message}`);
+		}
+	};
+
 	const handleCancelUpload = () => {
 		if (uploadTaskRef.current) {
 			uploadTaskRef.current.cancel();
@@ -141,6 +165,10 @@ export const useClasslessUpload = () => {
 
 	return {
 		fileInputRef,
+		confirmDelete,
+		setConfirmDelete,
+		handleDeleteFile,
+		canDeleteFiles: true,
 		uploading,
 		uploadProgress,
 		uploadingName,

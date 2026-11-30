@@ -16,6 +16,10 @@ const UploadsPage = () => {
 		showUploadSuccess,
 		setShowUploadSuccess,
 		lastUploadedFile,
+		confirmDelete,
+		setConfirmDelete,
+		canDeleteFiles,
+		handleDeleteFile,
 		handleAddClick,
 		handleFileChange,
 		handleCancelUpload
@@ -39,7 +43,15 @@ const UploadsPage = () => {
 				<p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>
 					Showing all personal file and video uploads across your account regardless of class.
 				</p>
-				<VideoList userOnly={true} showVisibilityBadge={true} showClassLink={true} showSort={true} />
+				<VideoList 
+				userOnly={true} 
+				showVisibilityBadge={true} s
+				howClassLink={true} 
+				showSort={true} 
+				canDeleteFiles={canDeleteFiles} 
+				onDeleteFile={(file) => setConfirmDelete(file)} 
+				/>
+				
 				<UploadProgressModal
 					isOpen={uploading}
 					progress={uploadProgress}
@@ -62,6 +74,17 @@ const UploadsPage = () => {
 					cancelText="Close"
 					onConfirm={() => setUploadError(null)}
 					onCancel={() => setUploadError(null)}
+				/>
+				<ConfirmationModal
+					isOpen={!!confirmDelete}
+					title="Delete File?"
+					message={`Are you sure you want to delete ${confirmDelete?.name}?`}
+					confirmText="Delete File"
+					onConfirm={() => {
+						handleDeleteFile(confirmDelete);
+						setConfirmDelete(null);
+					}}
+					onCancel={() => setConfirmDelete(null)}
 				/>
 			</div>
 		</div>
