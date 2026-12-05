@@ -3,6 +3,7 @@ import ClassCard from './ClassCard';
 import VideoList from './VideoList';
 import '../styles/style.css';
 import ConfirmationModal from './ConfirmationModal';
+import SuspendedModal from './SuspendedModal';
 import InputModal from './InputModal';
 import { useClassList } from '../hooks/useClassList';
 
@@ -15,6 +16,8 @@ const ClassList = ({ showRecentUploads = true }) => {
 		confirmDelete,
 		inputModal,
 		isDeleting,
+		suspendedAction,
+		setSuspendedAction,
 		handleCreateClass,
 		handleEditClass,
 		handleModalSubmit,
@@ -111,6 +114,11 @@ const ClassList = ({ showRecentUploads = true }) => {
 				isLoading={isDeleting}
 				onConfirm={() => handleDeleteClass(confirmDelete)}
 				onCancel={cancelDelete}
+			/>
+
+			<SuspendedModal
+				isOpen={!!suspendedAction}
+				onConfirm={() => setSuspendedAction(false)}
 			/>
 		</div>
 	);

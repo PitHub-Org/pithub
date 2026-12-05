@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import ClassCard from '../../components/ClassCard';
 import InputModal from '../../components/InputModal';
 import ConfirmationModal from '../../components/ConfirmationModal';
+import SuspendedModal from '../../components/SuspendedModal';
 import { usePlaylists } from '../../hooks/usePlaylists';
 import { useTheme } from '../../context/ThemeContext';
 import '../../styles/style.css';
@@ -19,6 +20,8 @@ const PlaylistList = () => {
 		confirmDelete,
 		inputModal,
 		isDeleting,
+		suspendedAction,
+		setSuspendedAction,
 		handleCreatePlaylist,
 		handleEditPlaylist,
 		handleModalSubmit,
@@ -133,6 +136,11 @@ const PlaylistList = () => {
 				isLoading={isDeleting}
 				onConfirm={() => handleDeletePlaylist(confirmDelete)}
 				onCancel={cancelDelete}
+			/>
+
+			<SuspendedModal
+				isOpen={!!suspendedAction}
+				onConfirm={() => setSuspendedAction(false)}
 			/>
 		</div>
 	);

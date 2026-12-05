@@ -8,6 +8,7 @@ import {
     where, 
     onSnapshot, 
     addDoc,
+    getDoc,
     orderBy,
     serverTimestamp, 
     deleteDoc, 
@@ -35,6 +36,7 @@ export const useClassPage = () => {
     const [updateDescription, setUpdateDescription] = useState(null);
     const [confirmDelete, setConfirmDelete] = useState(null);
     const [uploadError, setUploadError] = useState(null);
+    const [suspendedAction, setSuspendedAction] = useState(false);
     const [showUploadSuccess, setShowUploadSuccess] = useState(false);
     const [lastUploadedFile, setLastUploadedFile] = useState('');
     const [uploadingName, setUploadingName] = useState('');
@@ -126,7 +128,18 @@ export const useClassPage = () => {
         return () => unsubscribe();
     }, [classId, isOwner, classData === null]);
 
-    const handleAddClick = () => {
+    const handleAddClick = async () => {
+        const userRef = doc(db, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
+
+        // Prevent action if user is suspended.
+        if(userSnap.data().isSuspended)
+        {
+            console.log("Suspended Action Attempted.")
+            setSuspendedAction(true)
+            return
+        }
+
         fileInputRef.current?.click();
     };
 
@@ -161,12 +174,14 @@ export const useClassPage = () => {
     };
 
     const handleFileChange = async (event) => {
+
         const selectedFiles = Array.from(event.target.files || []);
         if (selectedFiles.length === 0) return;
 
         const uploadedNames = [];
 
         try {
+
             setUploading(true);
             setUploadTotal(selectedFiles.length);
 
@@ -234,6 +249,7 @@ export const useClassPage = () => {
             setLastUploadedFile(uploadedNames.length === 1 ? uploadedNames[0] : `${uploadedNames.length} files`);
             setShowUploadSuccess(true);
         } catch (error) {
+
             // Do not show an error if the user cancelled the upload
             if (error.code === 'storage/canceled') {
                 console.log("Upload cancelled by user.");
@@ -362,6 +378,8 @@ export const useClassPage = () => {
         confirmDelete,
         setConfirmDelete,
         uploadError,
+        suspendedAction,
+        setSuspendedAction,
         setUploadError,
         showUploadSuccess,
         setShowUploadSuccess,

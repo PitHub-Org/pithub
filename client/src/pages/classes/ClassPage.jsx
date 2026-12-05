@@ -8,6 +8,7 @@ import { doc, updateDoc, increment } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import FavoriteButton from '../../components/FavoriteButton';
 import InputModal from '../../components/InputModal';
+import SuspendedModal from '../../components/SuspendedModal';
 
 const ClassPage = () => {
 	const {
@@ -25,6 +26,8 @@ const ClassPage = () => {
 		confirmDelete,
 		setConfirmDelete,
 		uploadError,
+        suspendedAction,
+        setSuspendedAction,
 		setUploadError,
 		showUploadSuccess,
 		setShowUploadSuccess,
@@ -514,6 +517,11 @@ const ClassPage = () => {
 				handleAddClick();
 			}}
 			onCancel={() => setUploadError(null)}
+		/>
+
+		<SuspendedModal
+			isOpen={!!suspendedAction}
+			onConfirm={() => setSuspendedAction(false)}
 		/>
 
 		{/* 

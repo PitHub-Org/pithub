@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { db, storage } from '../lib/firebase';
-import { collection, addDoc, serverTimestamp, deleteDoc, doc } from 'firebase/firestore';
+import { collection, addDoc, getDoc, serverTimestamp, deleteDoc, doc } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, uploadBytes, deleteObject } from 'firebase/storage';
 import { useAuth } from '../context/AuthContext';
 
@@ -13,11 +13,24 @@ export const useClasslessUpload = () => {
 	const [uploadProgress, setUploadProgress] = useState(0);
 	const [uploadingName, setUploadingName] = useState('');
 	const [uploadError, setUploadError] = useState(null);
+    const [suspendedAction, setSuspendedAction] = useState(false);
 	const [showUploadSuccess, setShowUploadSuccess] = useState(false);
 	const [lastUploadedFile, setLastUploadedFile] = useState('');
 	const [confirmDelete, setConfirmDelete] = useState(null);
 
-	const handleAddClick = () => {
+	const handleAddClick = async () => {
+
+		const userRef = doc(db, 'users', user.uid);
+		const userSnap = await getDoc(userRef);
+	
+		// Prevent action if user is suspended.
+		if(userSnap.data().isSuspended)
+		{
+			console.log("Suspended Action Attempted.")
+			setSuspendedAction(true)
+			return
+		}
+
 		fileInputRef.current?.click();
 	};
 
@@ -174,6 +187,8 @@ export const useClasslessUpload = () => {
 		uploadingName,
 		uploadError,
 		setUploadError,
+		suspendedAction,
+		setSuspendedAction,
 		showUploadSuccess,
 		setShowUploadSuccess,
 		lastUploadedFile,

@@ -2,6 +2,7 @@ import React from 'react';
 import VideoList from '../../components/VideoList';
 import ConfirmationModal from '../../components/ConfirmationModal';
 import UploadProgressModal from '../../components/UploadProgressModal';
+import SuspendedModal from '../../components/SuspendedModal';
 import { useClasslessUpload } from '../../hooks/useClasslessUpload';
 import '../../styles/style.css';
 
@@ -13,6 +14,8 @@ const UploadsPage = () => {
 		uploadingName,
 		uploadError,
 		setUploadError,
+		suspendedAction,
+		setSuspendedAction,
 		showUploadSuccess,
 		setShowUploadSuccess,
 		lastUploadedFile,
@@ -85,6 +88,10 @@ const UploadsPage = () => {
 						setConfirmDelete(null);
 					}}
 					onCancel={() => setConfirmDelete(null)}
+				/>
+				<SuspendedModal
+					isOpen={!!suspendedAction}
+					onConfirm={() => setSuspendedAction(false)}
 				/>
 			</div>
 		</div>
