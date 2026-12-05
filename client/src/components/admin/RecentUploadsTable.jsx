@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import SignOffModal from './SignOffModal';
@@ -10,16 +10,7 @@ const RecentUploadsTable = ({ uploads }) => {
 	const [targetFile, setTargetFile] = useState(null);
 	const [modalError, setModalError] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [adminId, setAdminId] = useState(null);
-	const auth = getAuth();
-
-	{/* Get the currently signed in admin ID */}
-	onAuthStateChanged(auth, (admin) => {
-		if(admin)
-		{
-			setAdminId(admin.uid);
-		}
-	})
+	const { admin } = useAuth();
 
 	const handleDeleteClick = (file) => {
 		setTargetFile(file);
@@ -70,7 +61,7 @@ const RecentUploadsTable = ({ uploads }) => {
 				) : (
 					uploads.map((file) => (
 						/* Check if the file is public, or if the admin has authorization to view file */
-						file.visibility === 'public' || (file.ownerId == adminId) ? (
+						file.visibility === 'public' || file.ownerId == admin?.uid ? (
 							<tr key={file.id}>
 								<td>
 									{file.visibility === 'public' ? (

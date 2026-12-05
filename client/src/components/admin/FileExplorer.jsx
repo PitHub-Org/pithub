@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { useAdminFiles } from '../../hooks/admin/useAdminFiles';
@@ -10,6 +10,7 @@ import AdminEmptyState from './AdminEmptyState';
 import SignOffModal from './SignOffModal';
 
 export default function FileExplorer() {
+	const { admin } = useAuth();
 	const { items, loading, error, page, hasNext, nextPage, prevPage, refresh } = useAdminFiles();
 	const [search, setSearch] = useState('');
 	const [visibilityFilter, setVisibilityFilter] = useState('all');
@@ -17,16 +18,6 @@ export default function FileExplorer() {
 	const [signOff, setSignOff] = useState({ open: false, target: null });
 	const [modalError, setModalError] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [adminId, setAdminId] = useState(null);
-	const auth = getAuth();
-	
-	{/* Get the currently signed in admin ID */}
-	onAuthStateChanged(auth, (admin) => {
-		if(admin)
-		{
-			setAdminId(admin.uid);
-		}
-	})
 
 	const filtered = useMemo(() => {
 		const term = search.toLowerCase();
@@ -103,7 +94,7 @@ export default function FileExplorer() {
 						) : (
 							filtered.map((file) => (
 								/* Check if the file is public, or if the admin has authorization to view file */
-								file.visibility === 'public' || (file.ownerId == adminId) ? (
+								file.visibility === 'public' || file.ownerId == admin?.uid ? (
 									<tr key={file.id}>
 										<td>
 											<a href={file.url} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontWeight: 700 }}>

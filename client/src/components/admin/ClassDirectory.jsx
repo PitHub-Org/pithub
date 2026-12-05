@@ -6,6 +6,7 @@ import { getFirestore } from 'firebase/firestore';
 import { app } from '../../lib/firebase';
 import { useAdminClasses } from '../../hooks/admin/useAdminClasses';
 import { adminService } from '../../services/adminService';
+import { useAuth } from '../../context/AuthContext';
 import AdminToolbar from './AdminToolbar';
 import AdminPagination from './AdminPagination';
 import AdminEmptyState from './AdminEmptyState';
@@ -22,6 +23,7 @@ export default function ClassDirectory() {
 	const [signOff, setSignOff] = useState({ open: false, target: null });
 	const [modalError, setModalError] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const { admin } = useAuth();
 
 	const filtered = useMemo(() => {
 		const term = search.toLowerCase();
@@ -102,64 +104,69 @@ export default function ClassDirectory() {
 							<tr><td colSpan="5"><AdminEmptyState message="No classes match your filters." /></td></tr>
 						) : (
 							filtered.map((cls) => (
-								<React.Fragment key={cls.id}>
-									<tr>
-										<td>
-											<span style={{ fontWeight: 700 }}>{cls.name}</span>
-											<br />
-											<span style={{ fontSize: '10px', color: 'var(--admin-text-muted)' }}>{cls.id.slice(0, 10)}</span>
-										</td>
-										<td>
-											<div className="admin-flex admin-flex-col">
-												<span style={{ fontSize: '13px' }}>{cls.ownerName}</span>
-												<Link to={`/admin/profile/${cls.ownerId}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
-													View owner
-												</Link>
-											</div>
-										</td>
-										<td>
-											<span className={`admin-badge ${cls.visibility === 'public' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-												{cls.visibility || 'private'}
-											</span>
-										</td>
-										<td>
-											<span style={{ fontSize: '12px', color: 'var(--admin-text-muted)' }}>
-												{cls.createdAt ? format(cls.createdAt.toDate(), 'MMM d, yyyy') : 'N/A'}
-											</span>
-										</td>
-										<td style={{ textAlign: 'right' }}>
-											<div className="admin-flex" style={{ gap: '6px', justifyContent: 'flex-end' }}>
-												<button type="button" className="admin-action-btn" onClick={() => toggleExpand(cls.id)}>
-													{expandedId === cls.id ? 'Hide' : 'Details'}
-												</button>
-												<button
-													type="button"
-													className="admin-action-btn admin-action-danger"
-													onClick={() => { setSignOff({ open: true, target: cls }); setModalError(''); }}
-												>
-													Delete
-												</button>
-											</div>
-										</td>
-									</tr>
-									{expandedId === cls.id && (
+								/* Check if the class is public, or if the admin has authorization to view file */
+								cls.visibility === 'public' || cls.ownerId == admin?.uid ? (
+									<React.Fragment key={cls.id}>
 										<tr>
-											<td colSpan="5" style={{ backgroundColor: 'rgba(0,0,0,0.02)' }}>
-												<div style={{ padding: '16px 8px' }}>
-													<p style={{ fontSize: '12px', marginBottom: '8px' }}>
-														<strong>Files in class:</strong> {fileCounts[cls.id] ?? '...'}
-													</p>
-													{cls.description && (
-														<p style={{ fontSize: '12px', marginBottom: '8px' }}><strong>Description:</strong> {cls.description}</p>
-													)}
-													<Link to={`/admin/class/${cls.id}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '12px' }}>
-														Open class page →
+											<td>
+												<span style={{ fontWeight: 700 }}>{cls.name}</span>
+												<br />
+												<span style={{ fontSize: '10px', color: 'var(--admin-text-muted)' }}>{cls.id.slice(0, 10)}</span>
+											</td>
+											<td>
+												<div className="admin-flex admin-flex-col">
+													<span style={{ fontSize: '13px' }}>{cls.ownerName}</span>
+													<Link to={`/admin/profile/${cls.ownerId}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
+														View owner
 													</Link>
 												</div>
 											</td>
+											<td>
+												<span className={`admin-badge ${cls.visibility === 'public' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
+													{cls.visibility || 'private'}
+												</span>
+											</td>
+											<td>
+												<span style={{ fontSize: '12px', color: 'var(--admin-text-muted)' }}>
+													{cls.createdAt ? format(cls.createdAt.toDate(), 'MMM d, yyyy') : 'N/A'}
+												</span>
+											</td>
+											<td style={{ textAlign: 'right' }}>
+												<div className="admin-flex" style={{ gap: '6px', justifyContent: 'flex-end' }}>
+													<button type="button" className="admin-action-btn" onClick={() => toggleExpand(cls.id)}>
+														{expandedId === cls.id ? 'Hide' : 'Details'}
+													</button>
+													<button
+														type="button"
+														className="admin-action-btn admin-action-danger"
+														onClick={() => { setSignOff({ open: true, target: cls }); setModalError(''); }}
+													>
+														Delete
+													</button>
+												</div>
+											</td>
 										</tr>
-									)}
-								</React.Fragment>
+										{expandedId === cls.id && (
+											<tr>
+												<td colSpan="5" style={{ backgroundColor: 'rgba(0,0,0,0.02)' }}>
+													<div style={{ padding: '16px 8px' }}>
+														<p style={{ fontSize: '12px', marginBottom: '8px' }}>
+															<strong>Files in class:</strong> {fileCounts[cls.id] ?? '...'}
+														</p>
+														{cls.description && (
+															<p style={{ fontSize: '12px', marginBottom: '8px' }}><strong>Description:</strong> {cls.description}</p>
+														)}
+														<Link to={`/admin/class/${cls.id}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '12px' }}>
+															Open class page →
+														</Link>
+													</div>
+												</td>
+											</tr>
+										)}
+									</React.Fragment>
+								) : (
+									null
+								)
 							))
 						)}
 					</tbody>
