@@ -12,6 +12,7 @@ import {
 	serverTimestamp, 
 	deleteDoc, 
 	updateDoc,
+	getDoc,
 	getDocs
 } from 'firebase/firestore';
 import { 
@@ -33,6 +34,7 @@ export const usePlaylistPage = () => {
 	const [uploading, setUploading] = useState(false);
 	const [uploadProgress, setUploadProgress] = useState(0);
 	const [confirmDelete, setConfirmDelete] = useState(null);
+	const [suspendedAction, setSuspendedAction] = useState(false);
 	const [uploadError, setUploadError] = useState(null);
 	const [showUploadSuccess, setShowUploadSuccess] = useState(false);
 	const [lastUploadedFile, setLastUploadedFile] = useState('');
@@ -185,7 +187,19 @@ export const usePlaylistPage = () => {
 		}
 	};
 
-	const handleAddClick = () => {
+	const handleAddClick = async () => {
+	
+		const userRef = doc(db, 'users', user.uid);
+		const userSnap = await getDoc(userRef);
+	
+		// Prevent action if user is suspended.
+		if(userSnap.data().isSuspended)
+		{
+			console.log("Suspended Action Attempted.")
+			setSuspendedAction(true)
+			return
+		}
+
 		fileInputRef.current?.click();
 	};
 
@@ -330,6 +344,8 @@ export const usePlaylistPage = () => {
 		uploadProgress,
 		uploadError,
 		setUploadError,
+		suspendedAction,
+		setSuspendedAction,
 		showUploadSuccess,
 		setShowUploadSuccess,
 		lastUploadedFile,

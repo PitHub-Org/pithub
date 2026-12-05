@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { usePlaylistPage } from '../../hooks/usePlaylistPage';
 import DocumentPreviewModal from '../../components/DocumentPreviewModal';
 import ConfirmationModal from '../../components/ConfirmationModal';
+import SuspendedModal from '../../components/SuspendedModal';
 import ReportButton from '../../components/ReportButton';
 import UploadProgressModal from '../../components/UploadProgressModal';
 import Spinner from '../../components/Spinner';
@@ -25,6 +26,8 @@ const PlaylistPage = () => {
 		uploadProgress,
 		uploadError,
 		setUploadError,
+		suspendedAction,
+		setSuspendedAction,
 		showUploadSuccess,
 		setShowUploadSuccess,
 		lastUploadedFile,
@@ -455,6 +458,11 @@ const PlaylistPage = () => {
 					setConfirmDelete(null);
 				}}
 				onCancel={() => setConfirmDelete(null)}
+			/>
+
+			<SuspendedModal
+				isOpen={!!suspendedAction}
+				onConfirm={() => setSuspendedAction(false)}
 			/>
 		</div>
 	);
