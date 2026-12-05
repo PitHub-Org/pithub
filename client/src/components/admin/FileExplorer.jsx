@@ -115,7 +115,7 @@ export default function FileExplorer() {
 										<td>
 											<div className="admin-flex admin-flex-col">
 												<span style={{ fontSize: '12px' }}>{file.ownerName}</span>
-												<Link to={`/class/${file.classId}`} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
+												<Link to={`/admin/class/${file.classId}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
 													{file.className}
 												</Link>
 											</div>

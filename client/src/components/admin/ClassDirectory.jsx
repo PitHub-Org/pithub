@@ -112,7 +112,7 @@ export default function ClassDirectory() {
 										<td>
 											<div className="admin-flex admin-flex-col">
 												<span style={{ fontSize: '13px' }}>{cls.ownerName}</span>
-												<Link to={`/profile/${cls.ownerId}`} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
+												<Link to={`/admin/profile/${cls.ownerId}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
 													View owner
 												</Link>
 											</div>
@@ -152,7 +152,7 @@ export default function ClassDirectory() {
 													{cls.description && (
 														<p style={{ fontSize: '12px', marginBottom: '8px' }}><strong>Description:</strong> {cls.description}</p>
 													)}
-													<Link to={`/class/${cls.id}`} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontSize: '12px' }}>
+													<Link to={`/admin/class/${cls.id}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '12px' }}>
 														Open class page →
 													</Link>
 												</div>

@@ -13,6 +13,8 @@ import Layout from './Layout';
 import ProtectedRoute from '../components/ProtectedRoute';
 import AdminLoginPage from '../pages/admin/AdminLoginPage';
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
+import AdminProfilePage from '../pages/admin/AdminProfilePage';
+import AdminClassPage from '../pages/admin/AdminClassPage';
 import { useAdminAuth } from '../hooks/admin/useAdminAuth';
 import SettingsPage from '../pages/settings/SettingsPage';
 import UploadsPage from '../pages/uploads/UploadsPage';
@@ -78,6 +80,22 @@ function AppContent() {
 					element={
 						<AdminProtectedRoute>
 							<AdminDashboardPage />
+						</AdminProtectedRoute>
+					}
+				/>
+				<Route
+					path="/admin/profile/:userId"
+					element={
+						<AdminProtectedRoute>
+							<AdminProfilePage />
+						</AdminProtectedRoute>
+					}
+				/>
+				<Route
+					path="/admin/class/:classId"
+					element={
+						<AdminProtectedRoute>
+							<AdminClassPage />
 						</AdminProtectedRoute>
 					}
 				/>
