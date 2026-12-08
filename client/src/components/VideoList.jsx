@@ -10,8 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import { doc, updateDoc, increment } from 'firebase/firestore';
 import { db } from "../lib/firebase";
 
-export default function VideoList({ userOnly = false, showClassLink = true, showVisibilityBadge = false, showSort = false, canDeleteFiles = false, onDeleteFile }) {
-	const { videos, loading, error, nextPage, prevPage, page, hasNext, sortBy, changeSort } = useVideos({ userOnly });
+export default function VideoList({ userOnly = false, showClassLink = true, showVisibilityBadge = false, showSort = false, canDeleteFiles = false, onDeleteFile, gridView = false }) {
+	const { videos, loading, error, nextPage, prevPage, page, hasNext, sortBy, changeSort } = useVideos({ userOnly, pageSize: gridView ? 6 : 5 });
 	const { theme } = useTheme();
 	const { user } = useAuth();
 	const [hoverPrev, setHoverPrev] = useState(false);
@@ -59,6 +59,57 @@ export default function VideoList({ userOnly = false, showClassLink = true, show
 					</select>
 				</div>
 			)}
+			{gridView ? (
+				<div className="video-grid">
+					{videos.map((video) => (
+						<div key={video.id} className="video-card">
+							<div className="video-card-thumb" onClick={() => handleOpenPreview(video)}>
+								{video.thumbnailUrl ? (
+									<img src={video.thumbnailUrl} alt="thumbnail" />
+								) : video.type?.startsWith('image/') && video.url ? (
+									<img src={video.url} alt="thumbnail" loading="lazy" />
+								) : (
+									<div className="thumbnail-placeholder">
+										{video.name?.includes('.') ? video.name.split('.').pop().toUpperCase() : (video.type?.startsWith('video/') ? 'VIDEO' : 'FILE')}
+									</div>
+								)}
+							</div>
+							<div className="video-card-body">
+								<div className="video-card-text">
+									<div className="file-link video-card-title" onClick={() => handleOpenPreview(video)} title={video.name}>
+										{video.name}
+									</div>
+									<span className="video-card-meta">
+										{video.ownerId ? (
+											<Link to={`/profile/${video.ownerId}`} style={{ color: 'inherit', textDecoration: 'underline' }}>
+												{video.ownerName || 'Anonymous'}
+											</Link>
+										) : (
+											video.ownerName || 'Anonymous'
+										)}
+										{' in '}
+										{showClassLink && video.classId ? (
+											<Link to={`/class/${video.classId}`} style={{ color: 'var(--link-color)', textDecoration: 'underline', fontWeight: '500' }}>
+												{video.className || 'General'}
+											</Link>
+										) : (
+											video.className || 'General'
+										)}
+										{` · ${video.views ?? 0} views`}
+									</span>
+								</div>
+								<div className="video-card-actions">
+									{user?.uid && user.uid === video.ownerId && (
+										<RenameDocument file={video} />
+									)}
+									<FavoriteButton entityType="upload" entityId={video.id} />
+									<ReportButton file={video} />
+								</div>
+							</div>
+						</div>
+					))}
+				</div>
+			) : (
 			<ul className="file-list">
 				{videos.map((video) => (
 					<li key={video.id} className="file-item">
@@ -205,6 +256,7 @@ export default function VideoList({ userOnly = false, showClassLink = true, show
 					</li>
 				))}
 			</ul>
+			)}
 
 			{/* Fullscreen Overlay Document Preview Modal */}
 			<DocumentPreviewModal file={previewFile} onClose={handleClosePreview} />

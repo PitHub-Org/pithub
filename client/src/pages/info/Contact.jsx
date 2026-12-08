@@ -18,6 +18,36 @@ import { useAuth } from '../../context/AuthContext';
 // Do NOTTTT remove any members added below unless they were not part of the team to begin with!!!
 const teamGroups = [
     {
+        teamName: 'RedDragons',
+        members: [
+            {
+                name: 'Jacob Mysliwiec',
+                role: 'Current Developer',
+                email: 'jacobmmysliwiec@lewisu.edu',
+                image: jacobImg
+            },
+            {
+                name: 'Josh Salazar',
+                role: 'Current Developer',
+                email: 'joshsalazar@lewisu.edu',
+                image: joshImg
+            },
+            {
+                name: 'Mirjavkhar Djavkharov',
+                role: 'Current Developer',
+                email: 'mirjavkhardjavkhar@lewisu.edu',
+                image: mirjavkharImg
+            },
+            {
+                name: 'Chloe Washington',
+                role: 'Current Developer',
+                email: 'chloewashington@lewisu.edu',
+                image: ChloeImg
+            },
+        ]
+    },
+
+    {
         teamName: 'Bear Down (Founders)',
         members: [
             {
@@ -50,36 +80,6 @@ const teamGroups = [
                 email: 'edwardhrodriguez@lewisu.edu',
                 image: edwardImg
             }
-        ]
-    },
-
-    {
-        teamName: 'RedDragons',
-        members: [
-            {
-                name: 'Jacob Mysliwiec',
-                role: 'Current Developer',
-                email: 'jacobmmysliwiec@lewisu.edu',
-                image: jacobImg
-            },
-            {
-                name: 'Josh Salazar',
-                role: 'Current Developer',
-                email: 'joshsalazar@lewisu.edu',
-                image: joshImg
-            },
-            {
-                name: 'Mirjavkhar Djavkharov',
-                role: 'Current Developer',
-                email: 'mirjavkhardjavkhar@lewisu.edu',
-                image: mirjavkharImg
-            },
-            {
-                name: 'Chloe Washington',
-                role: 'Current Developer',
-                email: 'chloewashington@lewisu.edu',
-                image: ChloeImg
-            },
         ]
     }
 

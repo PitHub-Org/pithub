@@ -31,9 +31,9 @@ const ClassList = ({ showRecentUploads = true }) => {
 		<div className="home-wrapper">
 			{/* Top Section: Recent Files/Videos (Dashboard only) */}
 			{showRecentUploads && (
-				<div className="container">
+				<div className="container recent-uploads-container">
 					<h1>Recent Uploads</h1>
-					<VideoList />
+					<VideoList gridView />
 				</div>
 			)}
 
