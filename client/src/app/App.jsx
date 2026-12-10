@@ -18,7 +18,7 @@ import AdminClassPage from '../pages/admin/AdminClassPage';
 import { useAdminAuth } from '../hooks/admin/useAdminAuth';
 import SettingsPage from '../pages/settings/SettingsPage';
 import UploadsPage from '../pages/uploads/UploadsPage';
-import WorkInProgressPage from '../pages/info/WorkInProgressPage';
+import WatchLaterPage from '../pages/watchLater/WatchLaterPage';
 import FavoritesPage from '../pages/favorites/FavoritesPage';
 
 import PlaylistList from '../pages/playlists/PlaylistList';
@@ -108,7 +108,7 @@ function AppContent() {
 					<Route path="/favorites" element={<ProtectedRoute user={user}><FavoritesPage /></ProtectedRoute>} />
 					<Route path="/playlists" element={<ProtectedRoute user={user}><PlaylistList /></ProtectedRoute>} />
 					<Route path="/playlist/:playlistId" element={<ProtectedRoute user={user}><PlaylistPage /></ProtectedRoute>} />
-					<Route path="/watch-later" element={<ProtectedRoute user={user}><WorkInProgressPage title="Watch Later" /></ProtectedRoute>} />
+					<Route path="/watch-later" element={<ProtectedRoute user={user}><WatchLaterPage /></ProtectedRoute>} />
 					<Route path="/class/:classId" element={<ProtectedRoute user={user}><ClassPage /></ProtectedRoute>} />
 					<Route path="/profile" element={<ProtectedRoute user={user}><ProfilePage /></ProtectedRoute>} />
 					<Route path="/settings" element={<ProtectedRoute user={user}><SettingsPage /></ProtectedRoute>} />

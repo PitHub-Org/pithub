@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import ReportButton from './ReportButton';
 import DocumentPreviewModal from './DocumentPreviewModal';
 import FavoriteButton from './FavoriteButton';
+import WatchLaterButton from './WatchLaterButton';
 import RenameDocument from './RenameDocument';
 import { useAuth } from '../context/AuthContext';
 import { doc, updateDoc, increment } from 'firebase/firestore';
@@ -102,6 +103,7 @@ export default function VideoList({ userOnly = false, showClassLink = true, show
 									{user?.uid && user.uid === video.ownerId && (
 										<RenameDocument file={video} />
 									)}
+									<WatchLaterButton fileId={video.id} />
 									<FavoriteButton entityType="upload" entityId={video.id} />
 									<ReportButton file={video} />
 								</div>
@@ -234,6 +236,7 @@ export default function VideoList({ userOnly = false, showClassLink = true, show
 								<RenameDocument file={video} />
 							)}
 
+							<WatchLaterButton fileId={video.id} />
 							<FavoriteButton entityType="upload" entityId={video.id} />
 							<ReportButton file={video} />
 
