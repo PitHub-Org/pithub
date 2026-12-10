@@ -3,6 +3,7 @@ import ClassCard from './ClassCard';
 import VideoList from './VideoList';
 import '../styles/style.css';
 import ConfirmationModal from './ConfirmationModal';
+import SuspendedModal from './SuspendedModal';
 import InputModal from './InputModal';
 import { useClassList } from '../hooks/useClassList';
 
@@ -15,6 +16,8 @@ const ClassList = ({ showRecentUploads = true }) => {
 		confirmDelete,
 		inputModal,
 		isDeleting,
+		suspendedAction,
+		setSuspendedAction,
 		handleCreateClass,
 		handleEditClass,
 		handleModalSubmit,
@@ -28,9 +31,9 @@ const ClassList = ({ showRecentUploads = true }) => {
 		<div className="home-wrapper">
 			{/* Top Section: Recent Files/Videos (Dashboard only) */}
 			{showRecentUploads && (
-				<div className="container">
+				<div className="container recent-uploads-container">
 					<h1>Recent Uploads</h1>
-					<VideoList />
+					<VideoList gridView />
 				</div>
 			)}
 
@@ -111,6 +114,11 @@ const ClassList = ({ showRecentUploads = true }) => {
 				isLoading={isDeleting}
 				onConfirm={() => handleDeleteClass(confirmDelete)}
 				onCancel={cancelDelete}
+			/>
+
+			<SuspendedModal
+				isOpen={!!suspendedAction}
+				onConfirm={() => setSuspendedAction(false)}
 			/>
 		</div>
 	);

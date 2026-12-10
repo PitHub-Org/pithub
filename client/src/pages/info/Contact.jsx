@@ -10,12 +10,43 @@ import sebastianImg from '../../assets/members/sebastian-800-by-800.jpg';
 import jacobImg from '../../assets/members/jacob-800-by-800.jpg';
 import joshImg from '../../assets/members/josh-800-by-800.jpg';
 import mirjavkharImg from '../../assets/members/mirjavkhar-800-by-800.jpg';
+import ChloeImg from '../../assets/members/chloe-800-by-800.jpg';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 
 // Do NOTTTT remove any members added below unless they were not part of the team to begin with!!!
 const teamGroups = [
+    {
+        teamName: 'RedDragons',
+        members: [
+            {
+                name: 'Jacob Mysliwiec',
+                role: 'Current Developer',
+                email: 'jacobmmysliwiec@lewisu.edu',
+                image: jacobImg
+            },
+            {
+                name: 'Josh Salazar',
+                role: 'Current Developer',
+                email: 'joshsalazar@lewisu.edu',
+                image: joshImg
+            },
+            {
+                name: 'Mirjavkhar Djavkharov',
+                role: 'Current Developer',
+                email: 'mirjavkhardjavkhar@lewisu.edu',
+                image: mirjavkharImg
+            },
+            {
+                name: 'Chloe Washington',
+                role: 'Current Developer',
+                email: 'chloewashington@lewisu.edu',
+                image: ChloeImg
+            },
+        ]
+    },
+
     {
         teamName: 'Bear Down (Founders)',
         members: [
@@ -48,30 +79,6 @@ const teamGroups = [
                 role: 'Founding Developer',
                 email: 'edwardhrodriguez@lewisu.edu',
                 image: edwardImg
-            }
-        ]
-    },
-
-    {
-        teamName: 'RedDragons',
-        members: [
-            {
-                name: 'Jacob Mysliwiec',
-                role: 'Current Developer',
-                email: 'jacobmmysliwiec@lewisu.edu',
-                image: jacobImg
-            },
-            {
-                name: 'Josh Salazar',
-                role: 'Current Developer',
-                email: 'joshsalazar@lewisu.edu',
-                image: joshImg
-            },
-            {
-                name: 'Mirjavkhar Djavkharov',
-                role: 'Current Developer',
-                email: 'mirjavkhardjavkhar@lewisu.edu',
-                image: mirjavkharImg
             }
         ]
     }

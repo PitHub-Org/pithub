@@ -202,7 +202,7 @@ export default function UserDirectory() {
 															<strong>Suspension reason:</strong> {user.suspensionReason}
 														</p>
 													)}
-													<Link to={`/profile/${user.id}`} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontSize: '12px' }}>
+													<Link to={`/admin/profile/${user.id}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '12px' }}>
 														View student profile →
 													</Link>
 												</div>

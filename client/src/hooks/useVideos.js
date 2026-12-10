@@ -10,7 +10,7 @@ const SORT_OPTIONS = {
 	'title-desc': ['name', 'desc'],
 };
 
-export function useVideos({ userOnly = false } = {}) {
+export function useVideos({ userOnly = false, pageSize = 5 } = {}) {
 	const { user } = useAuth();
 	const [videos, setVideos] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -18,7 +18,6 @@ export function useVideos({ userOnly = false } = {}) {
 	const [page, setPage] = useState(1);
 	const [hasNext, setHasNext] = useState(false);
 	const [lastDocs, setLastDocs] = useState([]); // Store the last doc snapshot of each page for "Next" navigation
-	const pageSize = 5;
 		const [sortBy, setSortBy] = useState('newest');
 
 	useEffect(() => {

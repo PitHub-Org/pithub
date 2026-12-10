@@ -7,8 +7,8 @@ export const useSearchBar = () => {
 	const navigate = useNavigate();
 	// State for the current text in the search input
 	const [searchTerm, setSearchTerm] = useState('');
-	// State for storing categorized results from Firestore (videos/files, classes, users)
-	const [results, setResults] = useState({ videos: [], classes: [], users: [] });
+	// State for storing categorized results from Firestore (videos/files, classes, users, descriptions)
+	const [results, setResults] = useState({ videos: [], classes: [], users: [], descriptions: []});
 	// Controls the visibility of the search result dropdown
 	const [isOpen, setIsOpen] = useState(false);
 	// Ref to the outer container to help detect clicks outside the search component
@@ -39,7 +39,7 @@ export const useSearchBar = () => {
 
 			// Clear results and hide dropdown if search term is less than 2 characters
 			if (searchTerm.trim().length < 2) {
-				setResults({ videos: [], classes: [], users: [] });
+				setResults({ videos: [], classes: [], users: [], descriptions: [] });
 				setIsOpen(false);
 				return;
 			}
@@ -62,20 +62,26 @@ export const useSearchBar = () => {
 				// Map and filter classes matching the search term
 				const matchedClasses = classSnap.docs
 					.map(doc => ({ id: doc.id, ...doc.data() }))
-					.filter(c => c.name.toLowerCase().includes(term));
+					.filter(c => c.name.toLowerCase().includes(term.toLowerCase()));
 
 				// Map and filter users matching the search term based on displayName
 				const matchedUsers = userSnap.docs
 					.map(doc => ({ id: doc.id, name: doc.data().displayName }))
-					.filter(u => u.name?.toLowerCase().includes(term));
+					.filter(u => u.name?.toLowerCase().includes(term.toLowerCase()));
 
 				// Map and filter files/videos matching the search term
 				const matchedVideos = fileSnap.docs
 					.map(doc => ({ id: doc.id, ...doc.data() }))
-					.filter(f => f.name.toLowerCase().includes(term));
+					.filter(f => f.name.toLowerCase().includes(term.toLowerCase()));
+
+				// Map and filter files/videos matching the search term in description
+				const matchedDescriptions = fileSnap.docs
+					.map(doc => ({ id: doc.id, ...doc.data() }))
+					.filter(d => d.description?.toLowerCase().includes(term.toLowerCase()) 
+					&& !d.name?.toLowerCase().includes(term.toLowerCase()));
 
 				// Store processed results and open the dropdown
-				setResults({ videos: matchedVideos, classes: matchedClasses, users: matchedUsers });
+				setResults({ videos: matchedVideos, classes: matchedClasses, users: matchedUsers, descriptions: matchedDescriptions});
 				setIsOpen(true);
 			} catch (error) {
 				console.error("Search failed:", error);

@@ -9,7 +9,8 @@ import {
 	serverTimestamp, 
 	doc, 
 	updateDoc, 
-	deleteDoc, 
+	deleteDoc,
+	getDoc,
 	getDocs,
 	where,
 	or
@@ -26,6 +27,7 @@ export const usePlaylists = () => {
 	const [confirmDelete, setConfirmDelete] = useState(null);
 	const [inputModal, setInputModal] = useState({ isOpen: false, mode: 'create', data: null });
 	const [isDeleting, setIsDeleting] = useState(false);
+	const [suspendedAction, setSuspendedAction] = useState(false);
 
 	const setViewMode = (mode) => {
 		setViewModeState(mode);
@@ -86,7 +88,19 @@ export const usePlaylists = () => {
 		return () => unsubscribe();
 	}, [user?.uid]);
 
-	const handleCreatePlaylist = () => {
+	const handleCreatePlaylist = async () => {
+
+        const userRef = doc(db, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
+
+        // Prevent action if user is suspended.
+        if(userSnap.data().isSuspended)
+        {
+            console.log("Suspended Action Attempted.")
+            setSuspendedAction(true)
+            return
+        }
+
 		setInputModal({ isOpen: true, mode: 'create', data: null });
 	};
 
@@ -160,6 +174,8 @@ export const usePlaylists = () => {
 		confirmDelete,
 		inputModal,
 		isDeleting,
+		suspendedAction,
+		setSuspendedAction,
 		handleCreatePlaylist,
 		handleEditPlaylist,
 		handleModalSubmit,

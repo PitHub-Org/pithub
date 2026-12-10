@@ -8,7 +8,7 @@ const Sidebar = () => {
 		{ label: 'Playlists', path: '/playlists' },
 		{ label: 'Uploads', path: '/uploads' },
 		{ label: 'Favorites', path: '/favorites' },
-		{ label: 'Watch Later', path: '/watch-later', isWip: true },
+		{ label: 'Watch Later', path: '/watch-later' },
 		{ label: 'Settings', path: '/settings' },
 	];
 

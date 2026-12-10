@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import SignOffModal from './SignOffModal';
@@ -9,6 +10,7 @@ const RecentUploadsTable = ({ uploads }) => {
 	const [targetFile, setTargetFile] = useState(null);
 	const [modalError, setModalError] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const { admin } = useAuth();
 
 	const handleDeleteClick = (file) => {
 		setTargetFile(file);
@@ -51,50 +53,56 @@ const RecentUploadsTable = ({ uploads }) => {
 			</thead>
 			<tbody>
 				{uploads.length === 0 ? (
-				<tr>
-					<td colSpan="5" style={{ padding: '60px', textAlign: 'center' }}>
-					<p style={{ fontWeight: 900, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.2, fontStyle: 'italic' }}>No recent activity detected</p>
-					</td>
-				</tr>
-				) : (
-				uploads.map((file) => (
-					<tr key={file.id}>
-                        <td>
-                            {file.visibility === 'public' ? (
-                                <Link to={file.url} target="_blank" rel="noopener" className="admin-link" style={{ color: 'var(--admin-link-color)' }}>{file.name}</Link>
-                            ) : (
-                                <span>{file.name}</span>
-                            )}
-                            <br />
-                            <span style={{ fontSize: '10px', color: 'var(--admin-text-muted)', textTransform: 'uppercase' }}>{file.id.slice(0, 8)}</span>
-                        </td>
-					<td>
-						<div className="admin-flex admin-flex-col">
-						<span style={{ fontWeight: 700, fontSize: '12px' }}>{file.ownerName}</span>
-						<span style={{ fontSize: '10px', color: 'var(--admin-text-muted)' }}>{file.className}</span>
-						</div>
-					</td>
-					<td>
-						<span className={"admin-badge " + (file.visibility === 'public' ? 'admin-badge-success' : 'admin-badge-warning')}>
-						{file.visibility}
-						</span>
-					</td>
-					<td>
-						<span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--admin-text-muted)' }}>
-						{file.createdAt ? format(file.createdAt.toDate(), 'MMM d, HH:mm') : 'N/A'}
-						</span>
-					</td>
-					<td style={{ textAlign: 'right' }}>
-						<button 
-						onClick={() => handleDeleteClick(file)}
-						className="dropdown-item logout"
-						style={{ border: 'none', padding: '6px 12px', fontSize: '10px', borderRadius: '8px', display: 'inline-block', width: 'auto' }}
-						>
-						Purge
-						</button>
-					</td>
+					<tr>
+						<td colSpan="5" style={{ padding: '60px', textAlign: 'center' }}>
+						<p style={{ fontWeight: 900, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.2, fontStyle: 'italic' }}>No recent activity detected</p>
+						</td>
 					</tr>
-				))
+				) : (
+					uploads.map((file) => (
+						/* Check if the file is public, or if the admin has authorization to view file */
+						file.visibility === 'public' || file.ownerId == admin?.uid ? (
+							<tr key={file.id}>
+								<td>
+									{file.visibility === 'public' ? (
+										<Link to={file.url} target="_blank" rel="noopener" className="admin-link" style={{ color: 'var(--admin-link-color)' }}>{file.name}</Link>
+									) : (
+										<span>{file.name}</span>
+									)}
+									<br />
+									<span style={{ fontSize: '10px', color: 'var(--admin-text-muted)', textTransform: 'uppercase' }}>{file.id.slice(0, 8)}</span>
+								</td>
+							<td>
+								<div className="admin-flex admin-flex-col">
+								<span style={{ fontWeight: 700, fontSize: '12px' }}>{file.ownerName}</span>
+								<span style={{ fontSize: '10px', color: 'var(--admin-text-muted)' }}>{file.className}</span>
+								</div>
+							</td>
+							<td>
+								<span className={"admin-badge " + (file.visibility === 'public' ? 'admin-badge-success' : 'admin-badge-warning')}>
+								{file.visibility}
+								</span>
+							</td>
+							<td>
+								<span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--admin-text-muted)' }}>
+								{file.createdAt ? format(file.createdAt.toDate(), 'MMM d, HH:mm') : 'N/A'}
+								</span>
+							</td>
+							<td style={{ textAlign: 'right' }}>
+								<button 
+								onClick={() => handleDeleteClick(file)}
+								className="dropdown-item logout"
+								style={{ border: 'none', padding: '6px 12px', fontSize: '10px', borderRadius: '8px', display: 'inline-block', width: 'auto' }}
+								>
+								Purge
+								</button>
+							</td>
+							</tr>
+						) : (
+							/* Blank for private videos which the admin does not have permission to view. */
+							null
+						)
+					))
 				)}
 			</tbody>
 			</table>

@@ -51,9 +51,22 @@ export default function RenameDocument({ file}) {
 
     if (!editing) {
 		return (
-			<button type="button" onClick={startEditing} title="Rename document">
-				Rename
-			</button>
+			<button
+                type="button"
+                onClick={startEditing}
+                title="Rename document"
+                style={{
+                    padding: '5px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid #ddd',
+                    backgroundColor: '#f5f5f5',
+                    color: '#333',
+                    cursor: 'pointer',
+                    fontSize: '13px'
+                }}
+            >
+                Rename
+            </button>
 		);
     }
 

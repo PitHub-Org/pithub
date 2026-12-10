@@ -8,6 +8,8 @@ import { doc, updateDoc, increment } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import FavoriteButton from '../../components/FavoriteButton';
 import InputModal from '../../components/InputModal';
+import SuspendedModal from '../../components/SuspendedModal';
+import ClassNotes from '../../components/ClassNotes';
 
 const ClassPage = () => {
 	const {
@@ -25,6 +27,8 @@ const ClassPage = () => {
 		confirmDelete,
 		setConfirmDelete,
 		uploadError,
+        suspendedAction,
+        setSuspendedAction,
 		setUploadError,
 		showUploadSuccess,
 		setShowUploadSuccess,
@@ -418,7 +422,11 @@ const ClassPage = () => {
 			)}
 			</ul>
 		</section>
-
+			{/* Private Class Notes */}
+        <ClassNotes
+            classId={classId}
+            userId={user?.uid}
+        />
 		<DocumentPreviewModal file={previewFile} onClose={handleClosePreview} />
 
 		{/* Upload Progress Modal – shown during active uploads (RC-214) */}
@@ -514,6 +522,11 @@ const ClassPage = () => {
 				handleAddClick();
 			}}
 			onCancel={() => setUploadError(null)}
+		/>
+
+		<SuspendedModal
+			isOpen={!!suspendedAction}
+			onConfirm={() => setSuspendedAction(false)}
 		/>
 
 		{/* 

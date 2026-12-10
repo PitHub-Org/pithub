@@ -5,12 +5,13 @@ import {
     collection, 
     query, 
     onSnapshot, 
-    addDoc, 
+    addDoc,
     where, 
     serverTimestamp, 
     doc, 
     updateDoc, 
-    deleteDoc, 
+    deleteDoc,
+	getDoc, 
     getDocs 
 } from 'firebase/firestore';
 import { ref, deleteObject } from 'firebase/storage';
@@ -25,6 +26,7 @@ export const useClassList = () => {
 	const [confirmDelete, setConfirmDelete] = useState(null);
 	const [inputModal, setInputModal] = useState({ isOpen: false, mode: 'create', data: null });
 	const [isDeleting, setIsDeleting] = useState(false);
+	const [suspendedAction, setSuspendedAction] = useState(false);
 
 	const setViewMode = (mode) => {
 		setViewModeState(mode);
@@ -78,7 +80,19 @@ export const useClassList = () => {
 		return () => unsubscribe();
 	}, [user?.uid]);
 
-	const handleCreateClass = () => {
+	const handleCreateClass = async () => {
+
+        const userRef = doc(db, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
+
+        // Prevent action if user is suspended.
+        if(userSnap.data().isSuspended)
+        {
+            console.log("Suspended Action Attempted.")
+            setSuspendedAction(true)
+            return
+        }
+
 		setInputModal({ isOpen: true, mode: 'create', data: null });
 	};
 
@@ -156,6 +170,8 @@ export const useClassList = () => {
 		confirmDelete,
 		inputModal,
 		isDeleting,
+		suspendedAction,
+		setSuspendedAction,
 		handleCreateClass,
 		handleEditClass,
 		handleModalSubmit,

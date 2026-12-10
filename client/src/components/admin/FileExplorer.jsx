@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { useAdminFiles } from '../../hooks/admin/useAdminFiles';
@@ -9,6 +10,7 @@ import AdminEmptyState from './AdminEmptyState';
 import SignOffModal from './SignOffModal';
 
 export default function FileExplorer() {
+	const { admin } = useAuth();
 	const { items, loading, error, page, hasNext, nextPage, prevPage, refresh } = useAdminFiles();
 	const [search, setSearch] = useState('');
 	const [visibilityFilter, setVisibilityFilter] = useState('all');
@@ -91,47 +93,52 @@ export default function FileExplorer() {
 							<tr><td colSpan="6"><AdminEmptyState message="No files match your filters." /></td></tr>
 						) : (
 							filtered.map((file) => (
-								<tr key={file.id}>
-									<td>
-										<a href={file.url} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontWeight: 700 }}>
-											{file.name}
-										</a>
-										<br />
-										<span style={{ fontSize: '10px', color: 'var(--admin-text-muted)' }}>{file.id.slice(0, 10)}</span>
-									</td>
-									<td>
-										<div className="admin-flex admin-flex-col">
-											<span style={{ fontSize: '12px' }}>{file.ownerName}</span>
-											<Link to={`/class/${file.classId}`} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
-												{file.className}
-											</Link>
-										</div>
-									</td>
-									<td>
-										<span style={{ fontSize: '11px', textTransform: 'uppercase' }}>
-											{file.type?.split('/')[0] || 'file'}
-										</span>
-									</td>
-									<td>
-										<span className={`admin-badge ${file.visibility === 'public' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-											{file.visibility}
-										</span>
-									</td>
-									<td>
-										<span style={{ fontSize: '12px', color: 'var(--admin-text-muted)' }}>
-											{file.createdAt ? format(file.createdAt.toDate(), 'MMM d, HH:mm') : 'N/A'}
-										</span>
-									</td>
-									<td style={{ textAlign: 'right' }}>
-										<button
-											type="button"
-											className="admin-action-btn admin-action-danger"
-											onClick={() => { setSignOff({ open: true, target: file }); setModalError(''); }}
-										>
-											Purge
-										</button>
-									</td>
-								</tr>
+								/* Check if the file is public, or if the admin has authorization to view file */
+								file.visibility === 'public' || file.ownerId == admin?.uid ? (
+									<tr key={file.id}>
+										<td>
+											<a href={file.url} target="_blank" rel="noopener noreferrer" className="admin-link" style={{ fontWeight: 700 }}>
+												{file.name}
+											</a>
+											<br />
+											<span style={{ fontSize: '10px', color: 'var(--admin-text-muted)' }}>{file.id.slice(0, 10)}</span>
+										</td>
+										<td>
+											<div className="admin-flex admin-flex-col">
+												<span style={{ fontSize: '12px' }}>{file.ownerName}</span>
+												<Link to={`/admin/class/${file.classId}`} rel="noopener noreferrer" className="admin-link" style={{ fontSize: '10px' }}>
+													{file.className}
+												</Link>
+											</div>
+										</td>
+										<td>
+											<span style={{ fontSize: '11px', textTransform: 'uppercase' }}>
+												{file.type?.split('/')[0] || 'file'}
+											</span>
+										</td>
+										<td>
+											<span className={`admin-badge ${file.visibility === 'public' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
+												{file.visibility}
+											</span>
+										</td>
+										<td>
+											<span style={{ fontSize: '12px', color: 'var(--admin-text-muted)' }}>
+												{file.createdAt ? format(file.createdAt.toDate(), 'MMM d, HH:mm') : 'N/A'}
+											</span>
+										</td>
+										<td style={{ textAlign: 'right' }}>
+											<button
+												type="button"
+												className="admin-action-btn admin-action-danger"
+												onClick={() => { setSignOff({ open: true, target: file }); setModalError(''); }}
+											>
+												Purge
+											</button>
+										</td>
+									</tr>
+								) : (
+									null
+								)
 							))
 						)}
 					</tbody>
